@@ -106,9 +106,7 @@ def run_kick_experiment(
         # get next season's data to predict on
         (
             load_kick_data(max_season=last_train_season + 2, training_window=TRAINING_WINDOW + 2)
-            .query(
-                f"season >= {last_train_season + 1} & kicker_player_id in {tuple(data['kickers'])}"
-            )
+            .query(f"season >= {last_train_season + 1} & kicker_player_id in {tuple(data['kickers'])}")
             .pipe(run_posterior_predictives, data=data, trace=trace, model=model, path=run_folder)
             .to_csv(os.path.join(run_folder, "preds_out_of_sample.csv"), index=False)
         )

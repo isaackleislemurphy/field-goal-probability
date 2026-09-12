@@ -62,9 +62,7 @@ def _make_1d_expquad_hsgp(
     return f
 
 
-def _make_ar1_pymc(
-    n_groups: int, latent_dim: int, timesteps: int, suffix: str = ""
-) -> pt.TensorVariable:
+def _make_ar1_pymc(n_groups: int, latent_dim: int, timesteps: int, suffix: str = "") -> pt.TensorVariable:
     """
 
     Parameters
@@ -73,9 +71,7 @@ def _make_ar1_pymc(
     Returns
     -------
     """
-    rho = pm.Deterministic(
-        "rho", 0.98 * pm.Beta("rho_raw" + suffix, 1, 1, shape=(1, latent_dim, 1))
-    )
+    rho = pm.Deterministic("rho", 0.98 * pm.Beta("rho_raw" + suffix, 1, 1, shape=(1, latent_dim, 1)))
 
     # Stationary/marginal SD, shared across groups
     sigma_t = pm.HalfNormal(
@@ -286,9 +282,7 @@ def instantiate_model(data: dict) -> pm.Model:
 
         # contribution to logit from
         logit_p_effects = (
-            pad_right(f_age[age_idx])  # (N, 2)
-            + X @ beta
-            + pad_right(xi_t_player[kicker_idx, :, timestep])
+            pad_right(f_age[age_idx]) + X @ beta + pad_right(xi_t_player[kicker_idx, :, timestep])  # (N, 2)
         )
         # put the entire mean function together
         logit_p_distance = f_dist_grid[distance_idx]
@@ -303,9 +297,7 @@ def instantiate_model(data: dict) -> pm.Model:
         pm.Bernoulli("lkhd_acc", observed=Y_acc[mask_acc], logit_p=logit_p[mask_acc, 1])
         pm.Bernoulli("lkhd_clean", observed=Y_clean, logit_p=logit_p[:, 2])
 
-        approx_offset = pm.Deterministic(
-            "approx_offset", pt.mean(logit_p_effects, axis=0, keepdims=True)
-        )
+        approx_offset = pm.Deterministic("approx_offset", pt.mean(logit_p_effects, axis=0, keepdims=True))
         _ = pm.Deterministic(
             "pi_dist_grid",
             pt.concatenate(

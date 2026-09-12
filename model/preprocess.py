@@ -11,9 +11,7 @@ from constants import FIXED_EFFECT_COLUMNS, MAX_AGE, MIN_AGE
 from utils import scale_age
 
 
-def preprocess_responses(
-    fg_data: pd.DataFrame, data: dict[str, np.ndarray]
-) -> dict[str, np.ndarray]:
+def preprocess_responses(fg_data: pd.DataFrame, data: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     """
 
     Parameters
@@ -40,9 +38,7 @@ def preprocess_responses(
     return data
 
 
-def preprocess_distances(
-    fg_data: pd.DataFrame, data: dict[str, np.ndarray]
-) -> dict[str, np.ndarray]:
+def preprocess_distances(fg_data: pd.DataFrame, data: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     """
 
     Parameters
@@ -64,9 +60,7 @@ def preprocess_distances(
     return data
 
 
-def preprocess_fixed_effects(
-    fg_data: pd.DataFrame, data: dict[str, np.ndarray]
-) -> dict[str, np.ndarray]:
+def preprocess_fixed_effects(fg_data: pd.DataFrame, data: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     """
     Engineers a design matrix of fixed effects, saved into `data` with the key `X`.
 
@@ -104,9 +98,7 @@ def preprocess_kicker_identities(
     return data
 
 
-def preprocess_timesteps(
-    fg_data: pd.DataFrame, data: dict[str, np.ndarray]
-) -> dict[str, np.ndarray]:
+def preprocess_timesteps(fg_data: pd.DataFrame, data: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     """
 
     Parameters
@@ -121,9 +113,7 @@ def preprocess_timesteps(
     return data
 
 
-def preprocess_age_grid(
-    fg_data: pd.DataFrame, data: dict[str, np.ndarray]
-) -> dict[str, np.ndarray]:
+def preprocess_age_grid(fg_data: pd.DataFrame, data: dict[str, np.ndarray]) -> dict[str, np.ndarray]:
     """
     Preprocesses kicker age components, adding to data the following:
     -
@@ -151,9 +141,7 @@ def preprocess_age_offset_information(
         # extract each kicker's first season
         offsets = (
             fg_data.assign(age_offset=fg_data.age - fg_data.timestep)  #
-            .groupby(["kicker_player_id"], as_index=False)[
-                ["kicker_player_id", "first_season", "age_offset"]
-            ]
+            .groupby(["kicker_player_id"], as_index=False)[["kicker_player_id", "first_season", "age_offset"]]
             .head(1)
             .reset_index(drop=True)
         )

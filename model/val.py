@@ -38,9 +38,7 @@ def plot_trace_diagnostics(
     az.plot_trace(trace, var_names=var_names)
     savefig(os.path.join(path, "trace.png"))
 
-    az.plot_trace(
-        trace, var_names=["tau_acc", "tau_leg", "tau_clean", "ls_acc", "ls_leg", "ls_clean"]
-    )
+    az.plot_trace(trace, var_names=["tau_acc", "tau_leg", "tau_clean", "ls_acc", "ls_leg", "ls_clean"])
     savefig(os.path.join(path, "trace-distance-gp.png"))
 
     az.plot_trace(trace, var_names=["beta", "rho", "theta"])
@@ -116,9 +114,7 @@ def plot_distance_decay(
     ax = ax.flatten()
 
     # extract the decay curves from the posterior
-    pi_dist_grid = np.concatenate(
-        trace.posterior.pi_dist_grid_adj.values, axis=0
-    )  # (S, yard_grid, 1)
+    pi_dist_grid = np.concatenate(trace.posterior.pi_dist_grid_adj.values, axis=0)  # (S, yard_grid, 1)
     pi_dist_grid_hdi = az.hdi(trace, var_names=["pi_dist_grid_adj"]).pi_dist_grid_adj.values
 
     # the yardages at which baseline probabilities are saved
@@ -289,9 +285,7 @@ def check_ar1_funnel(trace: az.InferenceData, path: str = DEFAULT_OUTPUT_PATH) -
     savefig(os.path.join(path, "funnel-ar1.png"))
 
 
-def check_hsgp_funnel(
-    trace: az.InferenceData, var_names: list[str], path: str = DEFAULT_OUTPUT_PATH
-) -> None:
+def check_hsgp_funnel(trace: az.InferenceData, var_names: list[str], path: str = DEFAULT_OUTPUT_PATH) -> None:
     az.plot_pair(
         trace,
         var_names=var_names,

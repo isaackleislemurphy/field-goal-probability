@@ -17,7 +17,7 @@ PYTHON := python
 SRC := constants.py utils.py data model
 
 # Line length shared across black / isort / flake8
-LINE_LENGTH := 100
+LINE_LENGTH := 110
 
 .PHONY: help black format isort lint check install clean
 

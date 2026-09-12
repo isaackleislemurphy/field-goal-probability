@@ -47,9 +47,9 @@ def fetch_field_goal_data(seasons: Iterable = range(2021, 2026)) -> pd.DataFrame
     Returns
     -------
     """
-    return pd.concat(
-        [fetch_field_goal_data_season(season) for season in tqdm(seasons)], axis=0
-    ).reset_index(drop=True)
+    return pd.concat([fetch_field_goal_data_season(season) for season in tqdm(seasons)], axis=0).reset_index(
+        drop=True
+    )
 
 
 def fetch_kicker_bios() -> pd.DataFrame:

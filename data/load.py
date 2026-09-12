@@ -18,9 +18,7 @@ def load_kick_data(
 ) -> pd.DataFrame:
 
     # pull in the raw data from The Shield.
-    fg_data = fetch_field_goal_data(
-        seasons=np.arange(max_season - training_window, max_season + 1).tolist()
-    )
+    fg_data = fetch_field_goal_data(seasons=np.arange(max_season - training_window, max_season + 1).tolist())
 
     # join kicker identities
     fg_data = pd.merge(fg_data, fetch_kicker_bios(), on=["kicker_player_id"])

@@ -107,14 +107,10 @@ def add_kick_outcomes(fg_data: pd.DataFrame) -> pd.DataFrame:
             "hit_crossbar",
         ]
     ].values.max(axis=1)
-    fg_data["mask_acc"] = (
-        fg_data[["success", "miss_acc", "hit_crossbar"]].values.sum(axis=1).astype(bool)
-    )
+    fg_data["mask_acc"] = fg_data[["success", "miss_acc", "hit_crossbar"]].values.sum(axis=1).astype(bool)
 
     fg_data["success_leg"] = fg_data[["success", "doink", "wide"]].values.max(axis=1)
-    fg_data["mask_leg"] = (
-        fg_data[["success", "miss_leg", "doink", "wide"]].values.sum(axis=1).astype(bool)
-    )
+    fg_data["mask_leg"] = fg_data[["success", "miss_leg", "doink", "wide"]].values.sum(axis=1).astype(bool)
 
     return fg_data
 
@@ -170,8 +166,5 @@ def calculate_league_age(row: pd.Series) -> int:
         The kicker's standardized age in the season.
     """
     return int(
-        (
-            pd.Timestamp(f"{row['season']}-{LEAGUE_BIRTH_DATE}") - pd.Timestamp(row["birth_date"])
-        ).days
-        / 365
+        (pd.Timestamp(f"{row['season']}-{LEAGUE_BIRTH_DATE}") - pd.Timestamp(row["birth_date"])).days / 365
     )

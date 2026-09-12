@@ -26,9 +26,7 @@ def extract_kicker_skill_timeseries_summary_statistic(
     )  #  + trace.posterior.lambda_player.values[..., None]
 
     # do the desired summary
-    summary_fn = (
-        (lambda x: np.mean(x, axis=0)) if qtl is None else (lambda x: np.quantile(x, qtl, axis=0))
-    )
+    summary_fn = (lambda x: np.mean(x, axis=0)) if qtl is None else (lambda x: np.quantile(x, qtl, axis=0))
     player_skills = summary_fn(player_skills)
 
     player_skills_df = pd.DataFrame(
@@ -41,9 +39,7 @@ def extract_kicker_skill_timeseries_summary_statistic(
 
     player_skills_df = player_skills_df.merge(data["timestep_offset_lookup"], on="kicker_idx")
     player_skills_df["season"] = player_skills_df[["timestep", "first_season"]].sum(axis=1)
-    player_skills_df = player_skills_df[
-        ["kicker_idx", "kicker_player_id", "timestep", "season", skill]
-    ]
+    player_skills_df = player_skills_df[["kicker_idx", "kicker_player_id", "timestep", "season", skill]]
 
     return player_skills_df
 
@@ -83,9 +79,7 @@ def extract_kicker_skill_timeseries_summary(
     return skill_df
 
 
-def get_kicker_timeseries_summary(
-    trace: az.InferenceData, data: dict, **kwargs: dict
-) -> pd.DataFrame:
+def get_kicker_timeseries_summary(trace: az.InferenceData, data: dict, **kwargs: dict) -> pd.DataFrame:
 
     # compile kicker summary aging curves
     kicker_timeseries_summary = pd.merge(
@@ -108,9 +102,7 @@ def draw_oos_posterior_predictive_samples(
 ) -> az.InferenceData:
     """ """
     # slice down to those
-    mutables = {
-        var.name: data_pred[var.name] for var in model.data_vars if not var.name.startswith("mask_")
-    }
+    mutables = {var.name: data_pred[var.name] for var in model.data_vars if not var.name.startswith("mask_")}
 
     # predict for all rows / don't mask anything out
     mutables["mask_acc"] = True * np.ones_like(data_pred["mask_acc"])
