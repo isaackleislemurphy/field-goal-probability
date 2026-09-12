@@ -1,4 +1,4 @@
-""" """
+"""Transforms and feature engineering for kicking data."""
 
 import numpy as np
 import pandas as pd
@@ -14,10 +14,15 @@ def get_first_season(fg_data: pd.DataFrame) -> pd.DataFrame:
 
     Parameters
     ----------
+    fg_data : pd.DataFrame
+        Kicking data, with "kicker_player_id" and "season".
 
     Returns
     -------
+    pd.DataFrame
+        One row per kicker, with columns "kicker_player_id" and "first_season".
     """
+
     return (
         fg_data.groupby(["kicker_player_id"], as_index=False)["season"]
         .min()
@@ -38,9 +43,13 @@ def append_first_season(fg_data: pd.DataFrame) -> pd.DataFrame:
 
     Parameters
     ----------
+    fg_data : pd.DataFrame
+        Kicking data, with "kicker_player_id" and "season".
 
     Returns
     -------
+    pd.DataFrame
+        `fg_data` with "first_season" and "timestep" appended.
     """
     result = fg_data.merge(get_first_season(fg_data), on=["kicker_player_id"])
     result["timestep"] = result["season"] - result["first_season"]
@@ -56,9 +65,14 @@ def add_kick_outcomes(fg_data: pd.DataFrame) -> pd.DataFrame:
 
     Parameters
     ----------
+    fg_data : pd.DataFrame
+        Kicking data, with "desc" and "success".
 
     Returns
     -------
+    pd.DataFrame
+        `fg_data` with outcome indicators, collapsed miss types, and the
+        accuracy/leg success columns and masks appended.
     """
 
     # indicator if blocked in some way
@@ -70,7 +84,23 @@ def add_kick_outcomes(fg_data: pd.DataFrame) -> pd.DataFrame:
     fg_data["success"] = np.where(fg_data["blocked"].values, 0.0, fg_data["success"].values)
 
     def _add_outcome(fg_data: pd.DataFrame, name: str, grep: str) -> pd.DataFrame:
-        """ """
+        """
+        Flags rows as a miss of type `name` where `grep` appears in "desc".
+
+        Parameters
+        ----------
+        fg_data : pd.DataFrame
+            Kicking data, with "success" and "desc".
+        name : str
+            Column name for the indicator.
+        grep : str
+            Substring to match against "desc".
+
+        Returns
+        -------
+        pd.DataFrame
+            `fg_data` with column `name` appended.
+        """
         fg_data[name] = (
             fg_data[["success", "desc"]]
             .apply(lambda df: (1 if (df["success"] == 0.0 and grep in df["desc"]) else 0), axis=1)
@@ -122,13 +152,17 @@ def add_covariate_indicators(fg_data: pd.DataFrame) -> pd.DataFrame:
         - "outdoors", an indicator of whether the kick occurred outdoors.
         - "grass", an indicator of whether the kick occured on natural grass.
         - "altitude", an indicator of whether the kick occurred in Denver / at Mile High.
-        - "k_ball", an indicator of whether the kick occured using the new "k-ball" rules.
+        - "k_ball", an indicator of whether the kick occured using the new 2025-pres. kicking ball.
 
     Parameters
     ----------
+    fg_data : pd.DataFrame
+        Kicking data, with "roof", "surface", "stadium", and "season".
 
     Returns
     -------
+    pd.DataFrame
+        `fg_data` with the "outdoors", "grass", "altitude", and "k_ball" indicators appended.
     """
     # indicator for outdoors
     fg_data["outdoors"] = (fg_data[["roof"]].values == "outdoors").astype(float)
