@@ -1,4 +1,4 @@
-""" """
+"""Loads and assembles the full kicking dataset for the model."""
 
 import numpy as np
 import pandas as pd
@@ -16,6 +16,22 @@ from data.transform import (
 def load_kick_data(
     max_season: int = LAST_FULL_SEASON, training_window: int = TRAINING_WINDOW
 ) -> pd.DataFrame:
+    """
+    Pulls raw kicking data, joins kicker bios, and runs the feature-engineering
+    pipeline (ages, outcomes, covariate indicators, first-season timesteps).
+
+    Parameters
+    ----------
+    max_season : int, default LAST_FULL_SEASON
+        Most recent season to include.
+    training_window : int, default TRAINING_WINDOW
+        Number of seasons prior to `max_season` to include.
+
+    Returns
+    -------
+    pd.DataFrame
+        Model-ready kicking data over the training window.
+    """
 
     # pull in the raw data from The Shield.
     fg_data = fetch_field_goal_data(seasons=np.arange(max_season - training_window, max_season + 1).tolist())
