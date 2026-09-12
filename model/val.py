@@ -1,3 +1,5 @@
+"""Various validation and model/posterior checking"""
+
 import os
 from typing import Literal, Optional
 
@@ -379,8 +381,6 @@ def plot_pp_check(ax: plt.Axes, pp_check: pd.DataFrame, title: str, show_legend:
     """Plot predicted vs. observed success rate on a single axis."""
     x = pp_check["distance_mean"].values
     n = pp_check["n"].values
-    # scale marker size by bucket sample size so bigger buckets = bigger dots
-    sizes = n / 15
 
     # shaded band for the posterior uncertainty on the predicted rate
     ax.fill_between(

@@ -5,7 +5,6 @@ from typing import Optional
 
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import SplineTransformer
 
 from constants import FIXED_EFFECT_COLUMNS, MAX_AGE, MIN_AGE
 from utils import scale_age

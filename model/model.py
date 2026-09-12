@@ -1,8 +1,5 @@
-import os
-from typing import List, Literal, Optional, Union
+from typing import List, Union
 
-import arviz as az
-import matplotlib.pyplot as plt
 import numpy as np
 import pymc as pm
 import pytensor
@@ -231,7 +228,7 @@ def instantiate_model(data: dict) -> pm.Model:
         # extract the distance grid (effectively a constant)
         distance_grid = _unpack("distance_grid")
         age_grid = _unpack("age_grid")
-        T, K, A = data["T"], data["K"], data["A"]
+        T, K = data["T"], data["K"]
 
         # indices
         distance_idx = _unpack("distance_idx")
