@@ -1,3 +1,4 @@
+import argparse
 import os
 
 import arviz as az
@@ -116,5 +117,34 @@ def run_kick_experiment(
     )
 
 
+def get_args() -> argparse.Namespace:
+    """
+    Parses command-line arguments for a training run. This includes:
+        --last_train_season (int): maximum training season seen by the data.
+            Default is `LAST_FULL_SEASON`
+        --run_folder (str): folder to save model / model-checking outputs to.
+            Default is `DEFAULT_OUTPUT_PATH`
+        --use_cache: if provided, this will load and do model-checking / vizzies /
+            testing for a previous sampling run (already stored down `run_folder`).
+            Best if amending / updating visuals or re-predicting.
+
+    Returns
+    -------
+    argparse.Namespace
+        Parsed args with "last_train_season" (int), "run_folder" (str),
+        and "use_cache" (bool).
+    """
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--last_train_season", type=int, default=LAST_FULL_SEASON)
+    parser.add_argument("--run_folder", type=str, default=DEFAULT_OUTPUT_PATH)
+    parser.add_argument("--use_cache", action="store_true")
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
-    run_kick_experiment(last_train_season=2025, use_cache=True)
+    args = get_args()
+    run_kick_experiment(
+        last_train_season=args.last_train_season,
+        run_folder=args.run_folder,
+        use_cache=args.use_cache,
+    )

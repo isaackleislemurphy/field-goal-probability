@@ -44,7 +44,7 @@ FIXED_EFFECT_COLUMNS = ["extra_point_attempt", "outdoors", "grass", "altitude", 
 END_ZONE_PLUS_HOLD_DIST = 17
 
 # save test results along this path
-DEFAULT_OUTPUT_PATH = "/Users/ikleisle-murphy/Downloads/fangraphs_demo_"
+DEFAULT_OUTPUT_PATH = "model_runs"
 os.makedirs(DEFAULT_OUTPUT_PATH, exist_ok=True)
 
 # https://en.wikipedia.org/wiki/Empower_Field_at_Mile_High
