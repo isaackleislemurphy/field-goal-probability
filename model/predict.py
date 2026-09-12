@@ -1,3 +1,5 @@
+"""Prediction stuff: extracts forecasted kicker skills and draws posterior predictive samples."""
+
 from typing import Literal, Optional
 
 import arviz as az
@@ -16,7 +18,27 @@ def extract_kicker_skill_timeseries_summary_statistic(
     skill: Literal["leg", "accuracy"],
     qtl: Optional[float] = None,
 ) -> pd.DataFrame:
-    """ """
+    """
+    Summarizes a single skill's posterior time series (mean or a given quantile)
+    into a long dataframe of per-kicker, per-timestep values, with season attached.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    data : dict
+        Preprocessed model data, with "K", "T", and "timestep_offset_lookup".
+    skill : {"leg", "accuracy"}
+        Which skill dimension to slice.
+    qtl : float, optional
+        Quantile to summarize; if None, takes the posterior mean.
+
+    Returns
+    -------
+    pd.DataFrame
+        Columns "kicker_idx", "kicker_player_id", "timestep", "season", and `skill`.
+    """
+
     # determine whether to slice leg skill or accuracy skill; accuracy is second
     skill_idx = 0 if skill == "leg" else 1
 
@@ -50,6 +72,26 @@ def extract_kicker_skill_timeseries_summary(
     skill: Literal["leg", "accuracy"],
     interval_width: float = 0.90,
 ) -> pd.DataFrame:
+    """
+    Compiles a skill's posterior time series into mean, lower, and upper columns,
+    with the bounds set by `interval_width`.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    data : dict
+        Preprocessed model data.
+    skill : {"leg", "accuracy"}
+        Which skill dimension to summarize.
+    interval_width : float, default 0.90
+        Central interval width; the tails set the lower/upper quantile columns.
+
+    Returns
+    -------
+    pd.DataFrame
+        Per-kicker, per-timestep skill with mean and interval columns.
+    """
 
     # placeholder
     skill_df = pd.DataFrame()
@@ -80,6 +122,23 @@ def extract_kicker_skill_timeseries_summary(
 
 
 def get_kicker_timeseries_summary(trace: az.InferenceData, data: dict, **kwargs: dict) -> pd.DataFrame:
+    """
+    Joins the leg and accuracy skill summaries and attaches kicker names.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    data : dict
+        Preprocessed model data.
+    **kwargs : dict
+        Passed through to `extract_kicker_skill_timeseries_summary()` (e.g. `interval_width`).
+
+    Returns
+    -------
+    pd.DataFrame
+        Per-kicker, per-timestep leg and accuracy summaries, with kicker names.
+    """
 
     # compile kicker summary aging curves
     kicker_timeseries_summary = pd.merge(
@@ -94,13 +153,33 @@ def get_kicker_timeseries_summary(trace: az.InferenceData, data: dict, **kwargs:
     return kicker_timeseries_summary
 
 
-def draw_oos_posterior_predictive_samples(
+def draw_posterior_predictive_samples(
     data_pred: dict[str, np.ndarray],
     data: dict[str, np.ndarray],
     model: pm.Model,
     trace: az.InferenceData,
 ) -> az.InferenceData:
-    """ """
+    """
+    Swaps in new data and draws posterior predictive samples, unmasking every row
+    so all outcomes are predicted.
+
+    Parameters
+    ----------
+    data_pred : dict[str, np.ndarray]
+        Preprocessed data to predict on.
+    data : dict[str, np.ndarray]
+        The original model data (for reference/consistency).
+    model : pm.Model
+        The fitted model.
+    trace : az.InferenceData
+        The posterior to sample from.
+
+    Returns
+    -------
+    az.InferenceData
+        Posterior predictive samples for `data_pred`.
+    """
+
     # slice down to those
     mutables = {var.name: data_pred[var.name] for var in model.data_vars if not var.name.startswith("mask_")}
 
@@ -125,14 +204,39 @@ def run_posterior_predictives(
     skills: list[str] = ["leg", "acc", "clean"],
     thin: bool = False,  # TODO: make this numeric
 ) -> None:
-    """ """
+    """
+    Preprocesses new data, draws posterior predictive samples, runs a distance PP
+    check, and appends per-skill and overall predicted rates to the frame.
+
+    Parameters
+    ----------
+    fg_data_pred : pd.DataFrame
+        Data to predict on.
+    data : dict[str, np.ndarray]
+        The original model data (supplies the kicker ordering, etc.).
+    trace : az.InferenceData
+        The fitted posterior.
+    model : pm.Model
+        The fitted model.
+    path : str
+        Directory to write the PP-check plot to.
+    skills : list[str], default ["leg", "acc", "clean"]
+        Skills to predict; their product gives the overall rate.
+    thin : bool, default False
+        Whether to thin the trace (every 5th draw) before sampling.
+
+    Returns
+    -------
+    pd.DataFrame
+        `fg_data_pred` with "pred_<skill>" columns and "pred_ovr" appended.
+    """
 
     # do the posterior predictive check
     # preprocess that data according to model specs
     data_pred = preprocess_kick_data(fg_data_pred, data=data)
 
     # draw posterior predictive samples
-    pp_samples_pred = draw_oos_posterior_predictive_samples(
+    pp_samples_pred = draw_posterior_predictive_samples(
         data_pred=data_pred,
         data=data,
         model=model,
