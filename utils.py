@@ -69,5 +69,22 @@ def load_pickle(filename: str) -> Any:
         return cloudpickle.load(f)
 
 
-def scale_age(age: np.ndarray, min_age: int = MIN_AGE, max_age=MAX_AGE) -> np.ndarray:
+def scale_age(age: np.ndarray, min_age: int = MIN_AGE, max_age: int = MAX_AGE) -> np.ndarray:
+    """
+    Scales age onto [-1, 1] via a min-max transform.
+
+    Parameters
+    ----------
+    age : np.ndarray
+        Ages to scale.
+    min_age : int, default MIN_AGE
+        Age mapped to -1.
+    max_age : int, default MAX_AGE
+        Age mapped to 1.
+
+    Returns
+    -------
+    np.ndarray
+        Ages scaled to [-1, 1].
+    """
     return 2 * (age - min_age) / (max_age - min_age) - 1

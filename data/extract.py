@@ -20,9 +20,13 @@ def fetch_field_goal_data_season(season: int) -> pd.DataFrame:
 
     Parameters
     ----------
+    season : int
+        The season to scrape.
 
     Returns
     -------
+    pd.DataFrame
+        Non-aborted FG/EP attempts for the season, restricted to `KICKING_COLUMNS`.
     """
 
     fg_data = (
@@ -43,9 +47,13 @@ def fetch_field_goal_data(seasons: Iterable = range(2021, 2026)) -> pd.DataFrame
 
     Parameters
     ----------
+    seasons : Iterable, default range(2021, 2026)
+        The seasons to scrape.
 
     Returns
     -------
+    pd.DataFrame
+        FG/EP attempts across all `seasons`, concatenated.
     """
     return pd.concat([fetch_field_goal_data_season(season) for season in tqdm(seasons)], axis=0).reset_index(
         drop=True
