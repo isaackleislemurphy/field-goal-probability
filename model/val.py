@@ -35,7 +35,24 @@ def plot_trace_diagnostics(
     ],
     path: str = DEFAULT_OUTPUT_PATH,
 ) -> None:
-    """ """
+    """
+    Saves the standard battery of sampling diagnostics: trace plots, energy,
+    ESS, and player-effect traces.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    var_names : list[str]
+        Variables to include in the main trace/ESS plots.
+    path : str, default DEFAULT_OUTPUT_PATH
+        Directory to write the plots to.
+
+    Returns
+    -------
+    None
+    """
+
     # 1.) Plot trace / autocorrs
     az.plot_trace(trace, var_names=var_names)
     savefig(os.path.join(path, "trace.png"))
@@ -67,7 +84,22 @@ def plot_trace_diagnostics(
 
 
 def calculate_empirical_success_rates(fg_data: pd.DataFrame) -> pd.DataFrame:
-    """ """
+    """
+    Buckets kicks by distance (3-yard bins) and computes empirical leg, accuracy,
+    unblocked, and overall success rates, renormalizing the masked outcomes by
+    their denominators.
+
+    Parameters
+    ----------
+    fg_data : pd.DataFrame
+        Model-ready kicking data.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per distance bucket, with empirical success rates and sample sizes.
+    """
+
     result = (
         fg_data.assign(
             n_bucket=1,
@@ -104,7 +136,26 @@ def plot_distance_decay(
     path: str = DEFAULT_OUTPUT_PATH,
     empirical_kick_rates: Optional[pd.DataFrame] = None,
 ) -> None:
-    """ """
+    """
+    Plots the posterior distance-decay curves (leg, accuracy, not-blocked, overall)
+    with HDIs, optionally overlaying empirical rates.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    fg_data : pd.DataFrame
+        Model-ready kicking data.
+    path : str, default DEFAULT_OUTPUT_PATH
+        Directory to write the plot to.
+    empirical_kick_rates : pd.DataFrame, optional
+        Empirical rates from `calculate_empirical_success_rates()`, overlaid if given.
+
+    Returns
+    -------
+    None
+    """
+
     # instantiate
     fig, ax = plt.subplots(
         nrows=2,
@@ -169,7 +220,22 @@ def plot_distance_decay(
 
 
 def plot_fixed_effects(trace, path: str = DEFAULT_OUTPUT_PATH) -> None:
-    """ """
+    """
+    Plots the posterior density of each fixed effect, by skill (leg/accuracy),
+    with the mean, 90% credible interval, and a zero-effect reference.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    path : str, default DEFAULT_OUTPUT_PATH
+        Directory to write the plot to.
+
+    Returns
+    -------
+    None
+    """
+
     # extract the fixed effect samples
     beta_draws = np.concatenate(trace.posterior.beta.values, axis=0)
 
@@ -223,7 +289,22 @@ def plot_fixed_effects(trace, path: str = DEFAULT_OUTPUT_PATH) -> None:
 
 
 def plot_age_grid(trace: az.InferenceData, path: str = DEFAULT_OUTPUT_PATH) -> None:
-    """ """
+    """
+    Plots the leg and accuracy aging curves (with HDIs) alongside the posterior
+    densities of the underlying `theta` coefficients.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    path : str, default DEFAULT_OUTPUT_PATH
+        Directory to write the plot to.
+
+    Returns
+    -------
+    None
+    """
+
     # x axis for ages
     age_grid = np.arange(MIN_AGE, MAX_AGE + 1)
 
@@ -276,7 +357,22 @@ def plot_age_grid(trace: az.InferenceData, path: str = DEFAULT_OUTPUT_PATH) -> N
 
 
 def check_ar1_funnel(trace: az.InferenceData, path: str = DEFAULT_OUTPUT_PATH) -> None:
-    """ """
+    """
+    Pair-plots `rho` against the AR(1) innovations to eyeball funnel behavior,
+    flagging divergences.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    path : str, default DEFAULT_OUTPUT_PATH
+        Directory to write the plot to.
+
+    Returns
+    -------
+    None
+    """
+
     az.plot_pair(
         trace,
         var_names=["rho", "z_xi_t"],
@@ -288,6 +384,24 @@ def check_ar1_funnel(trace: az.InferenceData, path: str = DEFAULT_OUTPUT_PATH) -
 
 
 def check_hsgp_funnel(trace: az.InferenceData, var_names: list[str], path: str = DEFAULT_OUTPUT_PATH) -> None:
+    """
+    Pair-plots HSGP hyperparameters against each other to eyeball funnel behavior,
+    flagging divergences.
+
+    Parameters
+    ----------
+    trace : az.InferenceData
+        The fitted posterior.
+    var_names : list[str]
+        The HSGP hyperparameters to plot (e.g. a tau/ls pair).
+    path : str, default DEFAULT_OUTPUT_PATH
+        Directory to write the plot to.
+
+    Returns
+    -------
+    None
+    """
+
     az.plot_pair(
         trace,
         var_names=var_names,
@@ -304,7 +418,27 @@ def make_posterior_predictive_distance_calibration_table(
     skill: Literal["leg", "acc", "clean", "overall"],
     bucket_yards: int = 5,
 ) -> pd.DataFrame:
-    """Bucket predicted vs. observed success rate by distance for a given skill."""
+    """
+    Bucket predicted vs. observed success rate by distance for a given skill.
+
+    Parameters
+    ----------
+    pp_samples : az.InferenceData
+        Posterior predictive samples.
+    data : dict
+        Preprocessed model data (distances, outcomes, masks).
+    skill : {"leg", "acc", "clean", "overall"}
+        Which skill to summarize; "overall" is the product of the three.
+    bucket_yards : int, default 5
+        Width of the distance buckets, in yards.
+
+    Returns
+    -------
+    pd.DataFrame
+        One row per bucket, with mean distance, sample size, predicted and observed
+        rates, 90%/95% posterior-predictive HDIs, and the predicted min/max.
+    """
+
     # only look at attempts where this skill's outcome was fully obsurved.
     distances = data["distance"] + END_ZONE_PLUS_HOLD_DIST
 
@@ -378,7 +512,25 @@ def make_posterior_predictive_distance_calibration_table(
 
 
 def plot_pp_check(ax: plt.Axes, pp_check: pd.DataFrame, title: str, show_legend: bool = False):
-    """Plot predicted vs. observed success rate on a single axis."""
+    """
+    Plot predicted vs. observed success rate on a single axis.
+
+    Parameters
+    ----------
+    ax : plt.Axes
+        Axis to draw on.
+    pp_check : pd.DataFrame
+        A calibration table from `make_posterior_predictive_distance_calibration_table()`.
+    title : str
+        Skill label for the y-axis.
+    show_legend : bool, default False
+        Whether to draw the legend.
+
+    Returns
+    -------
+    None
+    """
+
     x = pp_check["distance_mean"].values
     n = pp_check["n"].values
 
@@ -446,6 +598,26 @@ def run_pp_check_by_distance(
     path: str = DEFAULT_OUTPUT_PATH,
     filename: str = "pp-check-distance.png",
 ) -> None:
+    """
+    Builds distance-bucketed calibration tables for each skill and plots
+    predicted vs. observed success rates in a 2x2 grid.
+
+    Parameters
+    ----------
+    pp_samples : az.InferenceData
+        Posterior predictive samples.
+    data : dict[str, np.ndarray]
+        Preprocessed model data (distances, outcomes, masks).
+    path : str, default DEFAULT_OUTPUT_PATH
+        Directory to write the plot to.
+    filename : str, default "pp-check-distance.png"
+        Output filename.
+
+    Returns
+    -------
+    None
+    """
+
     # build the calibration table for each skill
     pp_checks = {
         skill: make_posterior_predictive_distance_calibration_table(
@@ -463,108 +635,3 @@ def run_pp_check_by_distance(
     plot_pp_check(ax[1, 1], pp_checks["acc"], "Accuracy")
 
     savefig(os.path.join(path, filename))
-
-
-def plot_sklearn_calibration_curve(
-    y_true: np.ndarray, pi_hat: np.ndarray, filename: Optional[str] = None, **kwargs: dict
-) -> None:
-    """
-    Plot a calibration curve for binary predictions.
-    """
-    prob_true, prob_pred = calibration_curve(y_true, pi_hat, **kwargs)
-
-    plt.figure(figsize=(6, 6))
-    plt.plot(prob_pred, prob_true, marker="o", label="Model")
-    plt.plot([0, 1], [0, 1], linestyle="--", color="gray", label="Perfectly Calibrated")
-
-    plt.xlabel("Mean Predicted Probability")
-    plt.ylabel("Fraction of Positives")
-    plt.title("Calibration Curve")
-    if filename is not None:
-        plt.legend()
-        plt.grid(True)
-        savefig(filename)
-
-
-def plot_basic_calibration_curve(
-    y_true: np.ndarray,
-    pi_hat: np.ndarray,
-    filename: Optional[str] = None,
-    figsize: tuple[float, float] = (7, 7),
-) -> None:
-
-    # compile into dataframe
-    df = pd.DataFrame({"y_true": y_true, "pi_hat": pi_hat, "n": np.ones_like(y_true, dtype=int)})
-
-    # define bins (akin to `strategy="uniform"`)
-    df["bucket"] = ((100 * df["pi_hat"]) // 5) / 100
-
-    # calculate averages by bin
-    df = df.groupby("bucket", as_index=False).agg(
-        y_true=("y_true", "mean"),
-        pi_hat=("pi_hat", "mean"),
-        n=("n", "sum"),
-    )
-
-    # scale point sizes while keeping them visually manageable
-    point_sizes = 40 + 160 * np.sqrt(df["n"] / df["n"].max())
-
-    # plot the calibration curve
-    fig, ax = plt.subplots(figsize=figsize)
-
-    ax.plot(
-        df["pi_hat"],
-        df["y_true"],
-        color="seagreen",
-        linewidth=2,
-        label="Model",
-        zorder=2,
-    )
-    ax.scatter(
-        df["pi_hat"],
-        df["y_true"],
-        s=point_sizes,
-        color="seagreen",
-        edgecolor="white",
-        linewidth=1,
-        alpha=0.9,
-        zorder=3,
-    )
-
-    # annotate sample size next to each point
-    for _, row in df.iterrows():
-        ax.annotate(
-            f"n={int(row['n']):,}",
-            xy=(row["pi_hat"], row["y_true"]),
-            xytext=(10, 10),
-            textcoords="offset points",
-            fontsize=8,
-            color="dimgray",
-        )
-
-    ax.plot(
-        [0, 1],
-        [0, 1],
-        color="black",
-        linestyle="--",
-        linewidth=1.25,
-        alpha=0.7,
-        label="Perfect calibration",
-        zorder=1,
-    )
-
-    ax.set(
-        xlabel="Predicted Probability",
-        ylabel="Observed Rate",
-        xlim=(0, 1),
-        ylim=(0, 1),
-    )
-    ax.set_aspect("equal", adjustable="box")
-    ax.grid(True, color="lightgray", linewidth=0.75, alpha=0.5)
-    ax.legend(frameon=False)
-
-    fig.tight_layout()
-
-    # save if necessary
-    if filename is not None:
-        fig.savefig(filename, dpi=300, bbox_inches="tight")
